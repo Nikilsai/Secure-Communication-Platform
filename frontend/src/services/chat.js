@@ -37,3 +37,12 @@ export const sendMessage = (
 
 export const markConversationRead = (conversationId) =>
     api.post(`/conversations/${conversationId}/read`);
+
+export const getFiles = (conversationId) =>
+    api.get(`/conversations/${conversationId}/files`);
+
+export const uploadFile = (conversationId, payload, onUploadProgress) =>
+    api.post(`/conversations/${conversationId}/files`, payload, { onUploadProgress });
+
+export const downloadEncryptedFile = (fileId) =>
+    api.get(`/files/${fileId}/download`, { responseType: "arraybuffer" });

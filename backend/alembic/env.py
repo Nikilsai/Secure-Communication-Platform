@@ -29,6 +29,7 @@ from app.models.user_session import UserSession
 from app.models.user_key import UserKey
 from app.models.conversation import Conversation
 from app.models.message import Message
+from app.models.file import SecureFile
 
 target_metadata = Base.metadata
 

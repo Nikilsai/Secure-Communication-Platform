@@ -4,6 +4,7 @@ email-validator
 fastapi
 pwdlib
 psycopg[binary]
+python-multipart
 python-dotenv
 python-jose[cryptography]
 sqlalchemy

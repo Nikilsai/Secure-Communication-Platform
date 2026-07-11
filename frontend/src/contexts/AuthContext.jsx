@@ -73,7 +73,11 @@ export function AuthProvider({ children }) {
         return () => {
             closed = true;
             clearTimeout(reconnectTimer.current);
-            socket?.close();
+            if (socket?.readyState === WebSocket.CONNECTING) {
+                socket.onopen = () => socket.close();
+            } else {
+                socket?.close();
+            }
         };
     }, [token]);
 
