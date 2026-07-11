@@ -140,6 +140,14 @@ class AuthService:
         )
 
     @staticmethod
+    def get_user_by_email(db: Session, email: str):
+        return db.scalar(
+            select(User).where(
+                func.lower(User.email) == email.strip().lower()
+            )
+        )
+
+    @staticmethod
     def get_public_key(
         db: Session,
         user_id,

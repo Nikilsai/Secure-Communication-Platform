@@ -1,6 +1,7 @@
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import EmailStr
 from sqlalchemy.orm import Session
 
 from app.auth.dependencies import get_current_user
@@ -53,6 +54,18 @@ def get_my_key(
 ):
     key = AuthService.get_public_key(db, current_user.id)
     return key
+
+
+@router.get("/by-email", response_model=UserResponse)
+def get_user_by_email(
+    email: EmailStr = Query(...),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    user = AuthService.get_user_by_email(db, str(email))
+    if user is None or user.id == current_user.id:
+        raise HTTPException(status_code=404, detail="No user found.")
+    return user
 
 
 @router.delete("/me", status_code=204)

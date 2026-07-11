@@ -3,6 +3,9 @@ import api from "./api";
 export const getUsers = () =>
     api.get("/users/");
 
+export const getUserByEmail = (email) =>
+    api.get("/users/by-email", { params: { email } });
+
 export const createConversation = (userId) =>
     api.post("/conversations/", {
         user_id: userId,
