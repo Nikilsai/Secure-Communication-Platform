@@ -1,4 +1,6 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useRef, useState } from "react";
+
+import { connectRealtime } from "../services/realtime";
 
 const AuthContext = createContext();
 
@@ -11,6 +13,8 @@ export function AuthProvider({ children }) {
     const [userId, setUserId] = useState(
         localStorage.getItem("userId")
     );
+    const [onlineUsers, setOnlineUsers] = useState(new Set());
+    const reconnectTimer = useRef(null);
 
     const loginUser = ({
         token,
@@ -38,8 +42,40 @@ export function AuthProvider({ children }) {
 
         setToken(null);
         setUserId(null);
+        setOnlineUsers(new Set());
 
     };
+
+    useEffect(() => {
+        if (!token) return undefined;
+
+        let closed = false;
+        let socket;
+        const connect = () => {
+            socket = connectRealtime(token, (event) => {
+                if (event.type === "presence_snapshot") {
+                    setOnlineUsers(new Set(event.user_ids));
+                } else if (event.type === "presence") {
+                    setOnlineUsers((users) => {
+                        const next = new Set(users);
+                        if (event.online) next.add(event.user_id);
+                        else next.delete(event.user_id);
+                        return next;
+                    });
+                }
+            });
+            socket.onclose = () => {
+                if (!closed) reconnectTimer.current = setTimeout(connect, 2000);
+            };
+        };
+        connect();
+
+        return () => {
+            closed = true;
+            clearTimeout(reconnectTimer.current);
+            socket?.close();
+        };
+    }, [token]);
 
     return (
 
@@ -47,6 +83,7 @@ export function AuthProvider({ children }) {
             value={{
                 token,
                 userId,
+                onlineUsers,
                 loginUser,
                 logout,
             }}

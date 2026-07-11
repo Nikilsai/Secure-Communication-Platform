@@ -1,5 +1,7 @@
 from uuid import UUID
 
+from datetime import datetime, UTC
+
 from sqlalchemy import and_, or_, select
 from sqlalchemy.orm import Session
 
@@ -219,3 +221,24 @@ class ChatService:
             Conversation,
             conversation_id,
         )
+
+    @staticmethod
+    def mark_messages_read(db: Session, conversation_id: UUID, user_id: UUID):
+        conversation = ChatService.get_conversation(db, conversation_id)
+        if conversation is None:
+            raise ValueError("Conversation not found.")
+        if user_id not in (conversation.user1_id, conversation.user2_id):
+            raise PermissionError("Access denied.")
+
+        messages = db.query(Message).filter(
+            Message.conversation_id == conversation_id,
+            Message.receiver_id == user_id,
+            Message.read_at.is_(None),
+        ).all()
+        if not messages:
+            return []
+        read_at = datetime.now(UTC)
+        for message in messages:
+            message.read_at = read_at
+        db.commit()
+        return [message.id for message in messages]

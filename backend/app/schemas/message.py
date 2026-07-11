@@ -40,3 +40,5 @@ class MessageResponse(BaseModel):
     iv: str
 
     created_at: datetime
+
+    read_at: datetime | None

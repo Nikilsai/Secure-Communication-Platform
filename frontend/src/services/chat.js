@@ -34,3 +34,6 @@ export const sendMessage = (
         `/conversations/${conversationId}/messages`,
         payload,
     );
+
+export const markConversationRead = (conversationId) =>
+    api.post(`/conversations/${conversationId}/read`);

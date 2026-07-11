@@ -8,6 +8,7 @@ from app.models.user import User
 from app.models.user_session import UserSession
 from app.models.user_key import UserKey
 from app.api import chat
+from app.api import realtime
 
 app = FastAPI(
     title="Secure Communication API",
@@ -43,3 +44,4 @@ def health():
     }
 
 app.include_router(chat.router)
+app.include_router(realtime.router)

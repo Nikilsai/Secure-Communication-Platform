@@ -1,0 +1,11 @@
+alembic
+cryptography
+email-validator
+fastapi
+pwdlib
+psycopg[binary]
+python-dotenv
+python-jose[cryptography]
+sqlalchemy
+uvicorn[standard]
+websockets

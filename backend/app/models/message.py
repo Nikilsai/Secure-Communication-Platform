@@ -82,3 +82,5 @@ class Message(Base):
         "User",
         foreign_keys=[receiver_id],
     )
+
+    read_at = Column(DateTime(timezone=True), nullable=True)
