@@ -98,6 +98,26 @@ async def send_message(
         raise HTTPException(status_code=403, detail=str(exc)) from exc
 
 
+@router.delete("/{conversation_id}/messages/{message_id}", status_code=204)
+async def delete_message(
+    conversation_id: UUID,
+    message_id: UUID,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    try:
+        participant_ids = ChatService.delete_message(db, conversation_id, message_id, current_user.id)
+        await manager.broadcast(participant_ids, {
+            "type": "message_deleted",
+            "conversation_id": str(conversation_id),
+            "message_id": str(message_id),
+        })
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
+
+
 @router.post("/{conversation_id}/read")
 async def mark_messages_read(
     conversation_id: UUID,

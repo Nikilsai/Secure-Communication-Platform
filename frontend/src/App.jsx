@@ -5,6 +5,7 @@ import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Users from "./pages/Users";
 import Chat from "./pages/Chat";
+import Profile from "./pages/Profile";
 import ProtectedRoute from "./layouts/ProtectedRoute";
 
 
@@ -22,6 +23,7 @@ export default function App() {
         <Route path="/users" element={<Users />} />
         <Route path="/chat" element={<Chat />} />
         <Route path="/chat/:conversationId" element={<Chat />} />
+        <Route path="/profile" element={<Profile />} />
       </Route>
 
     </Routes>

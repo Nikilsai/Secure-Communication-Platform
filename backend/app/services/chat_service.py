@@ -223,6 +223,21 @@ class ChatService:
         )
 
     @staticmethod
+    def delete_message(db: Session, conversation_id: UUID, message_id: UUID, user_id: UUID):
+        conversation = ChatService.get_conversation(db, conversation_id)
+        if conversation is None:
+            raise ValueError("Conversation not found.")
+        message = db.get(Message, message_id)
+        if message is None or message.conversation_id != conversation_id:
+            raise ValueError("Message not found.")
+        if message.sender_id != user_id:
+            raise PermissionError("Only the sender can delete this message.")
+        participant_ids = [conversation.user1_id, conversation.user2_id]
+        db.delete(message)
+        db.commit()
+        return participant_ids
+
+    @staticmethod
     def mark_messages_read(db: Session, conversation_id: UUID, user_id: UUID):
         conversation = ChatService.get_conversation(db, conversation_id)
         if conversation is None:

@@ -141,6 +141,10 @@ const [onlineUsers] = useState([]);
                 navigate("/chat");
                 break;
 
+            case "Settings":
+                navigate("/profile");
+                break;
+
             default:
                 break;
         }

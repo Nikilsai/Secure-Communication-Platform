@@ -6,8 +6,9 @@ from sqlalchemy.orm import Session
 from app.auth.dependencies import get_current_user
 from app.database.dependencies import get_db
 from app.models.user import User
-from app.schemas.user import KeyUpload, UserKeyResponse, UserResponse
+from app.schemas.user import AccountDeleteRequest, KeyUpload, UserKeyResponse, UserResponse
 from app.services.auth_service import AuthService
+from app.services.user_service import UserService
 
 router = APIRouter(
     prefix="/users",
@@ -52,6 +53,20 @@ def get_my_key(
 ):
     key = AuthService.get_public_key(db, current_user.id)
     return key
+
+
+@router.delete("/me", status_code=204)
+def delete_my_account(
+    data: AccountDeleteRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    try:
+        UserService.delete_account(db, current_user.id, data.password)
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc)) from exc
 
 
 @router.get("/{user_id}", response_model=UserResponse)

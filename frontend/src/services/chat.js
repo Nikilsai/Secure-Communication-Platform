@@ -38,6 +38,9 @@ export const sendMessage = (
 export const markConversationRead = (conversationId) =>
     api.post(`/conversations/${conversationId}/read`);
 
+export const deleteMessage = (conversationId, messageId) =>
+    api.delete(`/conversations/${conversationId}/messages/${messageId}`);
+
 export const getFiles = (conversationId) =>
     api.get(`/conversations/${conversationId}/files`);
 

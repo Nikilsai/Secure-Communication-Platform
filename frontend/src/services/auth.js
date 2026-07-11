@@ -15,5 +15,8 @@ export const uploadPublicKey = (keyBackup) =>
 export const getMyKey = () =>
     api.get("/users/me/key");
 
+export const deleteMyAccount = (password) =>
+    api.delete("/users/me", { data: { password } });
+
 export const getPublicKey = (userId) =>
     api.get(`/users/${userId}/public-key`);
