@@ -3,7 +3,7 @@ cryptography
 email-validator
 fastapi
 pwdlib
-psycopg[binary]
+psycopg2-binary
 python-multipart
 python-dotenv
 python-jose[cryptography]
